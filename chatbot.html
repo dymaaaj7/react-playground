@@ -7,29 +7,53 @@
     <div class="js-container"></div>
     <script src="https://unpkg.com/supersimpledev/react.js"></script>
     <script src="https://unpkg.com/supersimpledev/react-dom.js"></script>
-
+    <script src="https://unpkg.com/supersimpledev/chatbot.js"></script>
     <script src="https://unpkg.com/supersimpledev/babel.js"></script>
     <script type="text/babel">
-      function ChatInput() {
+      function ChatInput({ chatMessages, setChatMessages }) {
+        const [inputText, setInputText] = React.useState("");
+
+        function saveInputText(event) {
+          setInputText(event.target.value);
+        }
+
+        function sendMessage() {
+          const newChatMessages = [
+            ...chatMessages,
+            {
+              message: inputText,
+              sender: "user",
+              id: crypto.randomUUID(),
+            },
+          ];
+          setChatMessages(newChatMessages);
+
+          const response = Chatbot.getResponse(inputText);
+          setChatMessages([
+            ...newChatMessages,
+            {
+              message: response,
+              sender: "robot",
+              id: crypto.randomUUID(),
+            },
+          ]);
+          setInputText("");
+        }
+
         return (
           <>
-            <input placeholder="Type your message..." size="30" />
-            <button>Send</button>
+            <input
+              placeholder="Type your message..."
+              size="30"
+              onChange={saveInputText}
+              value={inputText}
+            />
+            <button onClick={sendMessage}>Send</button>
           </>
         );
       }
 
       function ChatMessage({ message, sender }) {
-        /*
-        if (sender === "robot") {
-          return (
-            <div>
-              <img src="robot-avatar.jpg" width="50" height="50" />
-              {message}
-            </div>
-          );
-        }
-        */
         return (
           <div>
             {sender === "robot" && (
@@ -43,17 +67,53 @@
         );
       }
 
-      function App() {
+      function ChatMessages({ chatMessages }) {
         return (
           <>
-            <ChatInput />
-            <ChatMessage message="Hello!" sender="user" />
-            <ChatMessage message="Hello, how can I help you?" sender="robot" />
-            <ChatMessage
-              message="Can you give me today's date?"
-              sender="user"
+            {chatMessages.map((chatMessage) => {
+              return (
+                <ChatMessage
+                  message={chatMessage.message}
+                  sender={chatMessage.sender}
+                  key={chatMessage.id}
+                />
+              );
+            })}
+          </>
+        );
+      }
+
+      function App() {
+        const [chatMessages, setChatMessages] = React.useState([
+          {
+            message: "Hello!",
+            sender: "user",
+            id: "id1",
+          },
+          {
+            message: "Hello, how can I help you?",
+            sender: "robot",
+            id: "id2",
+          },
+          {
+            message: "Can you give me today's date?",
+            sender: "user",
+            id: "id3",
+          },
+          {
+            message: "Today is October 10, 2023.",
+            sender: "robot",
+            id: "id4",
+          },
+        ]);
+
+        return (
+          <>
+            <ChatInput
+              chatMessages={chatMessages}
+              setChatMessages={setChatMessages}
             />
-            <ChatMessage message="Today is October 10, 2023." sender="robot" />
+            <ChatMessages chatMessages={chatMessages} />
           </>
         );
       }
